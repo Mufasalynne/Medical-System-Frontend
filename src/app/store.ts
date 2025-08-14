@@ -1,0 +1,47 @@
+
+import { userAPI } from "../features/users/userAPI.ts";
+import { combineReducers, configureStore } from "@reduxjs/toolkit";
+import storage from 'redux-persist/lib/storage';
+import { persistReducer, persistStore } from 'redux-persist';
+import { loginAPI } from "../features/login/loginAPI.ts";
+import userSlice from "../features/users/userSlice.ts";
+import { appointmentsAPI } from "../features/appointments/appointmentsAPI.ts";
+import { paymentsAPI } from "../features/payment/paymentsAPI.ts";
+import { complaintsAPI } from "../features/complaint/complaintsAPI.ts";
+import { prescriptionsAPI } from "../features/prescription/prescriptionsAPI.ts";
+import { doctorsAPI } from "../features/doctor/doctorsAPI.ts";
+
+const persistConfig = {
+    key: 'root',
+    version: 1,
+    storage,
+    whitelist: ['user', 'admin']
+}
+const rootReducer = combineReducers({
+    [userAPI.reducerPath]: userAPI.reducer,
+    [loginAPI.reducerPath]: loginAPI.reducer,
+    [appointmentsAPI.reducerPath]: appointmentsAPI.reducer,
+    [paymentsAPI.reducerPath]: paymentsAPI.reducer,
+    [complaintsAPI.reducerPath]: complaintsAPI.reducer,
+    [prescriptionsAPI.reducerPath]:prescriptionsAPI.reducer,
+    [doctorsAPI.reducerPath]:doctorsAPI.reducer,
+    user: userSlice,
+
+
+});
+const persistedReducer = persistReducer(persistConfig, rootReducer);
+export const store = configureStore({
+    reducer: persistedReducer,
+    middleware: (getDefaultMiddleware) => getDefaultMiddleware({
+        serializableCheck: false,
+    }).concat(userAPI.middleware)
+        .concat(loginAPI.middleware)
+        .concat(appointmentsAPI.middleware)
+        .concat(paymentsAPI.middleware)
+        .concat(complaintsAPI.middleware)
+        .concat(prescriptionsAPI.middleware)
+        .concat(doctorsAPI.middleware)
+
+});
+export const persistedStore = persistStore(store)
+export type RootState = ReturnType<typeof store.getState>
